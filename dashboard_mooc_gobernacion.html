@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard MOOC - Gobernación Cochabamba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #185FA5;
+            --primary-light: #E6F1FB;
+            --primary-dark: #0C447C;
+            --secondary: #1D9E75;
+            --secondary-light: #E1F5EE;
+            --accent: #D4537E;
+            --accent-light: #FBEAF0;
+            --warning: #BA7517;
+            --warning-light: #FAEEDA;
+            --success: #639922;
+            --success-light: #EAF3DE;
+            --text-primary: #2C2C2A;
+            --text-secondary: #5F5E5A;
+            --text-muted: #888780;
+            --border: #D3D1C7;
+            --surface-light: #F1EFE8;
+            --surface-white: #FFFFFF;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f3ee 0%, #e8e4db 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .navbar-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .navbar-title::before {
+            content: '📚';
+            font-size: 28px;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #5a8b1d;
+        }
+
+        .btn-danger {
+            background: #E24B4A;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c23a39;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card.gratuitos {
+            border-left-color: var(--success);
+        }
+
+        .stat-card.pagos {
+            border-left-color: var(--warning);
+        }
+
+        .stat-card.secretarias {
+            border-left-color: var(--accent);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .secretarias-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .secretaria-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary);
+        }
+
+        .secretaria-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .secretaria-card.alt1 {
+            border-top-color: #1D9E75;
+        }
+
+        .secretaria-card.alt2 {
+            border-top-color: #D4537E;
+        }
+
+        .secretaria-card.alt3 {
+            border-top-color: #BA7517;
+        }
+
+        .secretaria-card.alt4 {
+            border-top-color: #A32D2D;
+        }
+
+        .secretaria-header {
+            padding: 1.25rem;
+            background: linear-gradient(135deg, rgba(24, 95, 165, 0.05), rgba(24, 95, 165, 0.02));
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .secretaria-card.alt1 .secretaria-header {
+            background: linear-gradient(135deg, rgba(29, 158, 117, 0.05), rgba(29, 158, 117, 0.02));
+        }
+
+        .secretaria-card.alt2 .secretaria-header {
+            background: linear-gradient(135deg, rgba(212, 83, 126, 0.05), rgba(212, 83, 126, 0.02));
+        }
+
+        .secretaria-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+        .secretaria-header input {
+            flex: 1;
+            background: white;
+            border: 1px solid var(--primary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .secretaria-header button {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        .cursos-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 1rem;
+            min-height: 100px;
+        }
+
+        .cursos-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .cursos-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .cursos-container::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .cursos-container::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        .curso-item {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+            cursor: move;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .curso-item::before {
+            content: '⋮⋮';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            color: var(--text-muted);
+            font-size: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .curso-item:hover {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .curso-item:hover::before {
+            opacity: 1;
+        }
+
+        .curso-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        .curso-nombre {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            padding-left: 16px;
+        }
+
+        .curso-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 0.75rem;
+            padding-left: 16px;
+        }
+
+        .curso-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .tag-duracion {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .tag-gratuito {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .tag-pago {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .tag-institucion {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .curso-institucion {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding-left: 16px;
+            margin-bottom: 0.5rem;
+        }
+
+        .curso-actions {
+            display: flex;
+            gap: 4px;
+            padding-left: 16px;
+        }
+
+        .curso-actions button {
+            padding: 4px 8px;
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .add-curso-section {
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(24, 95, 165, 0.02), rgba(24, 95, 165, 0.05));
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .add-curso-section button {
+            width: 100%;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            font-size: 20px;
+            color: var(--primary);
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .modal-form input,
+        .modal-form textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-form input:focus,
+        .modal-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .modal-form textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 32px;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer {
+            background: var(--text-primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 13px;
+        }
+
+        .share-section {
+            background: linear-gradient(135deg, var(--primary-light), var(--accent-light));
+            border: 1px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .share-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .share-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .secretarias-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .navbar-title {
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-title">Dashboard MOOC</div>
+            <div class="navbar-actions">
+                <button class="btn btn-secondary" id="shareBtn">📤 Compartir</button>
+                <button class="btn btn-primary" id="exportBtn">📊 Exportar CSV</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="share-section">
+            <div class="share-title">✨ Este dashboard es compartible</div>
+            <div class="share-text">Guarda este archivo HTML y comparte el link con tu equipo. Todos podrán acceder y editar los cursos.</div>
+            <button class="btn btn-primary" id="copyLinkBtn">📋 Copiar link de compartir</button>
+        </div>
+
+        <div class="header">
+            <h1 class="header-title">Gestión de Cursos MOOC</h1>
+            <p class="header-subtitle">Gobernación Departamental de Cochabamba - Unidad de Relacionamiento Internacional</p>
+        </div>
+
+        <div class="stats-grid" id="statsContainer"></div>
+
+        <div class="filters">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Buscar por nombre, institución...">
+            </div>
+            <select id="filterSecretaria">
+                <option value="">📋 Todas las secretarías</option>
+            </select>
+            <button class="btn btn-success" id="addSecretariaBtn">➕ Nueva Secretaría</button>
+        </div>
+
+        <div class="secretarias-grid" id="secretariasContainer"></div>
+    </div>
+
+    <div class="footer">
+        <p>Dashboard MOOC v1.0 | Gobernación Departamental de Cochabamba | Datos almacenados localmente en tu navegador</p>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <h2 id="modalTitle">Agregar Curso</h2>
+            <form class="modal-form" id="modalForm">
+                <input type="text" id="cursoNombre" placeholder="Nombre del curso" required>
+                <input type="text" id="cursoLink" placeholder="Link de inscripción (opcional)">
+                <input type="text" id="cursoDuracion" placeholder="Duración (ej: 40 horas)">
+                <input type="text" id="cursoCosto" placeholder="Costo (ej: Gratuito, $25 USD)">
+                <input type="text" id="cursoInstitucion" placeholder="Institución">
+                <textarea id="cursoDescripcion" placeholder="Descripción breve (opcional)"></textarea>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="closeModal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">✓ Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const defaultSecretarias = [
+            "SECRETARÍA DEPARTAMENTAL DE PLANIFICACIÓN Y DESARROLLO ESTRATÉGICO",
+            "SECRETARÍA DEPARTAMENTAL DE FINANZAS Y ADMINISTRACIÓN",
+            "SECRETARÍA DEPARTAMENTAL DE DESARROLLO HUMANO, CULTURAS Y TURISMO",
+            "SECRETARÍA DEPARTAMENTAL DE SALUD",
+            "SECRETARÍA DEPARTAMENTAL GENERAL Y GOBERNABILIDAD",
+            "SECRETARÍA DEPARTAMENTAL DE DESARROLLO PRODUCTIVO Y TRANSFORMACIÓN",
+            "SECRETARÍA DEPARTAMENTAL DE MINERÍA E HIDROCARBUROS",
+            "SECRETARÍA DEPARTAMENTAL DE MEDIO AMBIENTE Y RECURSOS HÍDRICOS",
+            "SECRETARÍA DEPARTAMENTAL DE OBRAS PÚBLICAS Y SERVICIOS"
+        ];
+
+        const cursosPDF = [
+            { nombre: "Ciberseguridad de la Infraestructura", duracion: "40 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 0 },
+            { nombre: "Econometría I", duracion: "120 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 1 },
+            { nombre: "Econometría II", duracion: "120 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 1 },
+            { nombre: "GovTech y el futuro del gobierno", duracion: "30 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 0 },
+            { nombre: "Formulación y evaluación de proyectos complejos", duracion: "6 módulos", costo: "Pago", institucion: "Coursera", certificacion: "Sí", secretaria: 0 },
+            { nombre: "Economía del Cambio Climático", duracion: "6 módulos", costo: "Pago", institucion: "Coursera", certificacion: "Sí", secretaria: 7 },
+            { nombre: "Agroecología: Transición hacia sistemas alimentarios sostenibles", duracion: "40 horas", costo: "Gratuito", institucion: "FAO", certificacion: "Sí", secretaria: 6 },
+            { nombre: "Transformación de los sistemas agroalimentarios", duracion: "4-6 semanas", costo: "Pago", institucion: "ENFASYS", certificacion: "Sí", secretaria: 6 },
+            { nombre: "Liderazgo femenino: potencia tus habilidades", duracion: "10 semanas", costo: "Pago", institucion: "IADB", certificacion: "Sí", secretaria: 2 },
+            { nombre: "Educar en tiempos de inteligencia artificial", duracion: "30 horas", costo: "Gratuito", institucion: "UNESCO", certificacion: "Sí", secretaria: 2 },
+            { nombre: "Introducción a la Comisión de las Naciones Unidas para el Derecho Mercantil", duracion: "Todo el tiempo", costo: "Gratuito", institucion: "UNCITRAL", certificacion: "Sí", secretaria: 4 },
+            { nombre: "Marco de Mediación UNCITRAL", duracion: "Todo el tiempo", costo: "Gratuito", institucion: "UNCITRAL", certificacion: "Sí", secretaria: 4 },
+            { nombre: "Liderazgo en enfermería", duracion: "120 horas", costo: "Gratuito", institucion: "OPS", certificacion: "Sí", secretaria: 3 },
+            { nombre: "Diagnóstico y manejo clínico del dengue", duracion: "20 horas", costo: "Gratuito", institucion: "OPS", certificacion: "Sí", secretaria: 3 },
+            { nombre: "Gestión Sostenible de Tierras Agrícolas", duracion: "20 horas", costo: "Pago", institucion: "Universidad de Florida", certificacion: "Sí", secretaria: 7 },
+            { nombre: "Agua en América Latina: Abundancia en medio de la escasez", duracion: "40 horas", costo: "Gratuito", institucion: "IADB", certificacion: "Sí", secretaria: 7 },
+            { nombre: "Gestión Coordinada de Fronteras durante emergencias", duracion: "15 horas", costo: "Gratuito", institucion: "IADB", certificacion: "Sí", secretaria: 4 },
+            { nombre: "Diseño de proyectos de gobierno digital", duracion: "20-30 horas", costo: "$29-50 USD", institucion: "IADB", certificacion: "Sí", secretaria: 0 },
+            { nombre: "Gestión por Resultados en Gobiernos Subnacionales", duracion: "40 horas", costo: "$25 USD", institucion: "IADB", certificacion: "Sí", secretaria: 1 },
+            { nombre: "Introducción a la sostenibilidad", duracion: "3 semanas", costo: "Gratuito", institucion: "Universidad de Illinois", certificacion: "Sí", secretaria: 7 },
+            { nombre: "Cambio Climático y Biodiversidad", duracion: "40 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 7 },
+            { nombre: "Carreteras Sostenibles", duracion: "30 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 8 },
+            { nombre: "Inclusión financiera en América Latina", duracion: "30 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 1 },
+            { nombre: "Innovación empresarial", duracion: "24 horas", costo: "Gratuito", institucion: "CAF", certificacion: "Sí", secretaria: 6 }
+        ];
+
+        let appState = JSON.parse(localStorage.getItem('moocDashboard')) || {
+            secretarias: defaultSecretarias.map((s, idx) => ({ nombre: s, id: idx })),
+            cursos: cursosPDF.map(c => ({ ...c, id: Math.random() }))
+        };
+
+        let currentEditingSecretaria = null;
+        let searchFilter = '';
+        let secretariaFilter = '';
+        let draggedCursoId = null;
+
+        function saveState() {
+            localStorage.setItem('moocDashboard', JSON.stringify(appState));
+        }
+
+        function renderStats() {
+            const totalCursos = appState.cursos.length;
+            const gratuitos = appState.cursos.filter(c => c.costo.includes('Gratuito')).length;
+            const pagas = appState.cursos.filter(c => !c.costo.includes('Gratuito')).length;
+
+            const html = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalCursos}</div>
+                    <div class="stat-label">Cursos disponibles</div>
+                </div>
+                <div class="stat-card gratuitos">
+                    <div class="stat-number">${gratuitos}</div>
+                    <div class="stat-label">Cursos gratuitos</div>
+                </div>
+                <div class="stat-card pagos">
+                    <div class="stat-number">${pagas}</div>
+                    <div class="stat-label">Cursos de pago</div>
+                </div>
+                <div class="stat-card secretarias">
+                    <div class="stat-number">${appState.secretarias.length}</div>
+                    <div class="stat-label">Secretarías</div>
+                </div>
+            `;
+            document.getElementById('statsContainer').innerHTML = html;
+        }
+
+        function getAltClass(idx) {
+            const classes = ['', 'alt1', 'alt2', 'alt3', 'alt4'];
+            return classes[idx % classes.length];
+        }
+
+        function renderSecretarias() {
+            const container = document.getElementById('secretariasContainer');
+            const filterSelect = document.getElementById('filterSecretaria');
+            filterSelect.innerHTML = '<option value="">📋 Todas las secretarías</option>';
+
+            let html = '';
+            appState.secretarias.forEach((sec, idx) => {
+                if (secretariaFilter && secretariaFilter !== idx.toString()) return;
+
+                const cursosSec = appState.cursos.filter(c => {
+                    const matchSecretaria = !secretariaFilter || c.secretaria === idx;
+                    const matchSearch = !searchFilter ||
+                        c.nombre.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                        (c.institucion && c.institucion.toLowerCase().includes(searchFilter.toLowerCase()));
+                    return matchSecretaria && matchSearch;
+                });
+
+                filterSelect.innerHTML += `<option value="${idx}">${sec.nombre}</option>`;
+
+                const altClass = getAltClass(idx);
+
+                html += `
+                    <div class="secretaria-card ${altClass}" data-secretaria-id="${idx}">
+                        <div class="secretaria-header">
+                            <input type="text" value="${sec.nombre}" class="edit-secretaria" data-id="${idx}" style="display: none;">
+                            <span class="secretaria-title">${sec.nombre}</span>
+                            <button class="btn btn-secondary" onclick="editSecretaria(${idx})" style="margin: 0;">✏️</button>
+                        </div>
+                        <div class="cursos-container" id="cursos-${idx}">
+                            ${cursosSec.length === 0 ? `
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">📚</div>
+                                    <p>No hay cursos asignados</p>
+                                </div>
+                            ` : cursosSec.map(curso => `
+                                <div class="curso-item" draggable="true" data-curso-id="${curso.id}">
+                                    <div class="curso-nombre">${curso.nombre}</div>
+                                    <div class="curso-info">
+                                        ${curso.duracion ? `<span class="curso-tag tag-duracion">⏱ ${curso.duracion}</span>` : ''}
+                                        ${curso.costo ? `<span class="curso-tag ${curso.costo.includes('Gratuito') ? 'tag-gratuito' : 'tag-pago'}">${curso.costo.includes('Gratuito') ? '✓ Gratuito' : '💰 Pago'}</span>` : ''}
+                                    </div>
+                                    ${curso.institucion ? `<div class="curso-institucion">📍 ${curso.institucion}</div>` : ''}
+                                    <div class="curso-actions">
+                                        <button class="btn btn-secondary" onclick="editCurso('${curso.id}')">✏️</button>
+                                        <button class="btn btn-danger" onclick="deleteCurso('${curso.id}')">🗑️</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="add-curso-section">
+                            <button class="btn btn-success" onclick="openAddCursoModal(${idx})" style="width: 100%;">➕ Agregar curso</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            attachDragListeners();
+        }
+
+        function editSecretaria(idx) {
+            const input = document.querySelector(`input.edit-secretaria[data-id="${idx}"]`);
+            const title = document.querySelector(`span.secretaria-title`);
+
+            if (input.style.display === 'none') {
+                input.style.display = 'block';
+                title.style.display = 'none';
+                input.focus();
+            } else {
+                appState.secretarias[idx].nombre = input.value;
+                input.style.display = 'none';
+                title.style.display = 'block';
+                title.textContent = input.value;
+                saveState();
+                renderSecretarias();
+                renderStats();
+            }
+        }
+
+        function openAddCursoModal(secretariaIdx) {
+            currentEditingSecretaria = secretariaIdx;
+            resetForm();
+            document.getElementById('modalTitle').textContent = '➕ Agregar Curso';
+            document.getElementById('modalForm').onsubmit = e => {
+                e.preventDefault();
+                const nuevo = {
+                    id: Math.random(),
+                    nombre: document.getElementById('cursoNombre').value,
+                    link: document.getElementById('cursoLink').value,
+                    duracion: document.getElementById('cursoDuracion').value,
+                    costo: document.getElementById('cursoCosto').value,
+                    institucion: document.getElementById('cursoInstitucion').value,
+                    descripcion: document.getElementById('cursoDescripcion').value,
+                    secretaria: currentEditingSecretaria
+                };
+                appState.cursos.push(nuevo);
+                saveState();
+                closeModal();
+                renderSecretarias();
+                renderStats();
+            };
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function editCurso(cursoId) {
+            const curso = appState.cursos.find(c => c.id === parseFloat(cursoId));
+            if (!curso) return;
+
+            currentEditingSecretaria = curso.secretaria;
+            document.getElementById('cursoNombre').value = curso.nombre || '';
+            document.getElementById('cursoLink').value = curso.link || '';
+            document.getElementById('cursoDuracion').value = curso.duracion || '';
+            document.getElementById('cursoCosto').value = curso.costo || '';
+            document.getElementById('cursoInstitucion').value = curso.institucion || '';
+            document.getElementById('cursoDescripcion').value = curso.descripcion || '';
+            document.getElementById('modalTitle').textContent = '✏️ Editar Curso';
+
+            document.getElementById('modalForm').onsubmit = e => {
+                e.preventDefault();
+                curso.nombre = document.getElementById('cursoNombre').value;
+                curso.link = document.getElementById('cursoLink').value;
+                curso.duracion = document.getElementById('cursoDuracion').value;
+                curso.costo = document.getElementById('cursoCosto').value;
+                curso.institucion = document.getElementById('cursoInstitucion').value;
+                curso.descripcion = document.getElementById('cursoDescripcion').value;
+                saveState();
+                closeModal();
+                renderSecretarias();
+                renderStats();
+            };
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function deleteCurso(cursoId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este curso?')) {
+                appState.cursos = appState.cursos.filter(c => c.id !== parseFloat(cursoId));
+                saveState();
+                renderSecretarias();
+                renderStats();
+            }
+        }
+
+        function resetForm() {
+            document.getElementById('cursoNombre').value = '';
+            document.getElementById('cursoLink').value = '';
+            document.getElementById('cursoDuracion').value = '';
+            document.getElementById('cursoCosto').value = '';
+            document.getElementById('cursoInstitucion').value = '';
+            document.getElementById('cursoDescripcion').value = '';
+        }
+
+        function attachDragListeners() {
+            document.querySelectorAll('.curso-item').forEach(item => {
+                item.addEventListener('dragstart', e => {
+                    draggedCursoId = item.dataset.cursoId;
+                    item.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                });
+            });
+
+            document.querySelectorAll('.cursos-container').forEach(container => {
+                container.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+
+                container.addEventListener('drop', e => {
+                    e.preventDefault();
+                    const cursoId = parseFloat(draggedCursoId);
+                    const newSecretaria = parseInt(container.id.split('-')[1]);
+                    const curso = appState.cursos.find(c => c.id === cursoId);
+                    if (curso && curso.secretaria !== newSecretaria) {
+                        curso.secretaria = newSecretaria;
+                        saveState();
+                        renderSecretarias();
+                    }
+                });
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('modalOverlay').addEventListener('click', e => {
+            if (e.target === document.getElementById('modalOverlay')) closeModal();
+        });
+
+        document.getElementById('searchInput').addEventListener('input', e => {
+            searchFilter = e.target.value;
+            renderSecretarias();
+        });
+
+        document.getElementById('filterSecretaria').addEventListener('change', e => {
+            secretariaFilter = e.target.value;
+            renderSecretarias();
+        });
+
+        document.getElementById('addSecretariaBtn').addEventListener('click', () => {
+            const nombre = prompt('Nombre de la nueva secretaría:');
+            if (nombre) {
+                appState.secretarias.push({ nombre, id: appState.secretarias.length });
+                saveState();
+                renderSecretarias();
+                renderStats();
+            }
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = appState.cursos.map(c => ({
+                'Secretaría': appState.secretarias[c.secretaria]?.nombre || 'Sin asignar',
+                'Curso': c.nombre,
+                'Link': c.link || '',
+                'Duración': c.duracion || '',
+                'Costo': c.costo || '',
+                'Institución': c.institucion || '',
+                'Certificación': c.certificacion || 'No especificada'
+            }));
+
+            const csv = [
+                Object.keys(data[0]).join(','),
+                ...data.map(row => Object.values(row).map(v => `"${v}"`).join(','))
+            ].join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'cursos_mooc_gobernacion.csv');
+            link.click();
+        });
+
+        document.getElementById('copyLinkBtn').addEventListener('click', () => {
+            const currentUrl = window.location.href;
+            navigator.clipboard.writeText(currentUrl).then(() => {
+                alert('Link copiado al portapapeles: ' + currentUrl);
+            });
+        });
+
+        renderStats();
+        renderSecretarias();
+    </script>
+</body>
+</html>
